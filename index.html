@@ -832,7 +832,13 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const isCounselorView = urlParams.get('mode') === 'counselor';
-    const currentCounselorParam = urlParams.get('counselor') ? decodeURIComponent(urlParams.get('counselor')) : "";
+    const currentCounselorParam = urlParams.get('counselor') || "";
+
+    // بيانات المعلم المرسلة في الرابط لها الأولوية على بيانات المتصفح المحلي.
+    // هذا يضمن ظهور بيانات صاحب الرابط حتى عند فتحه من جهاز آخر.
+    if (urlParams.has('teacherName')) teacherName = urlParams.get('teacherName') || "";
+    if (urlParams.has('teacherEmail')) teacherEmail = urlParams.get('teacherEmail') || "";
+    if (urlParams.has('teacherSubject')) teacherSubject = urlParams.get('teacherSubject') || "";
 
     const countOptionsMap = {
         "عدم إحضار الواجبات": [
@@ -870,7 +876,14 @@
 
     function generateCounselorLinkForStudent(studentId, counselorName) {
         const baseUrl = window.location.href.split('?')[0];
-        const link = `${baseUrl}?mode=counselor&counselor=${encodeURIComponent(counselorName)}`;
+        const linkParams = new URLSearchParams({
+            mode: 'counselor',
+            counselor: counselorName,
+            teacherName: teacherName || '',
+            teacherEmail: teacherEmail || '',
+            teacherSubject: teacherSubject || ''
+        });
+        const link = `${baseUrl}?${linkParams.toString()}`;
         document.getElementById("generatedCounselorLink").value = link;
         document.getElementById("counselorLinkModal").style.display = "flex";
     }
