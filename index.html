@@ -598,6 +598,18 @@
             width: 45%;
         }
 
+        /* تبسيط تذييل لوحة المرشد وإخفاء بيانات المعلم والمادة فيها فقط */
+        #pdfContent.counselor-view .header-badge,
+        #pdfContent.counselor-view .teacher-signature-block {
+            display: none !important;
+        }
+        #pdfContent.counselor-view .signatures-footer {
+            justify-content: flex-start;
+        }
+        #pdfContent.counselor-view .counselor-signature-block {
+            width: 100%;
+        }
+
         @media print {
             .interactive-toolbar, .history-section, .actions-dropdown-container, .sequential-actions-bar, .no-print, .modal-overlay, .toast-notification, .counselor-alert-banner {
                 display: none !important;
@@ -769,11 +781,11 @@
     </div>
 
     <div class="signatures-footer">
-        <div class="signature-block">
+        <div class="signature-block counselor-signature-block">
             <div><strong>المرشد الطلابي:</strong> <span class="counselorNameDisplay">أ / عبدالمجيد الأحيدب</span></div>
             <div><strong>التوقيع:</strong> ....................................</div>
         </div>
-        <div class="signature-block">
+        <div class="signature-block teacher-signature-block">
             <div><strong>معلم المادة:</strong> <span class="teacherNameDisplay">-</span></div>
             <div><strong>التوقيع:</strong> ....................................</div>
         </div>
@@ -896,6 +908,7 @@
 
     function checkTeacherInfoOnLoad() {
         if (isCounselorView) {
+            document.getElementById('pdfContent').classList.add('counselor-view');
             document.getElementById('teacherInfoModal').style.display = 'none';
             document.getElementById('controlSection').style.display = 'none';
             document.querySelector('.actions-dropdown-container').style.display = 'none';
