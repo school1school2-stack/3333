@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة تحويل الطلاب السحابية 2026</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- html2pdf Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --maroon: #6b0c22;
+            --maroon-light: #8e1432;
+            --gold: #d4af37;
+            --gold-light: #fef3c7;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.03);
+            --shadow-md: 0 15px 35px -5px rgba(0,0,0,0.07);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s ease-in-out;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 32px 32px;
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; left: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--maroon), var(--gold), var(--maroon));
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 22px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--maroon), var(--maroon-light));
+            color: white;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 6px 15px rgba(107, 12, 34, 0.3);
+        }
+
+        .header-info h2 {
+            margin: 0;
+            color: var(--maroon);
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .header-badge {
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            border-right: 4px solid var(--gold);
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .counselor-alert-banner {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border: 2px solid #f97316;
+            border-radius: var(--radius-md);
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.15);
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: #f97316; }
+            50% { border-color: #ea580c; }
+            100% { border-color: #f97316; }
+        }
+
+        .counselor-alert-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .counselor-alert-icon-text {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .counselor-alert-icon {
+            width: 48px;
+            height: 48px;
+            background: #ea580c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 10px rgba(234, 88, 12, 0.3);
+        }
+
+        .counselor-alert-text {
+            color: #9a3412;
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        .interactive-toolbar {
+            background: linear-gradient(135deg, #fffcf0 0%, #fff8e1 100%);
+            border: 1.5px solid #fef08a;
+            border-radius: var(--radius-md);
+            padding: 25px;
+            margin-bottom: 35px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .interactive-toolbar h3 {
+            margin: 0 0 15px 0;
+            color: var(--maroon);
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.5fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .toolbar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-box-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        input[type="text"].student-search, select.toolbar-select {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        input[type="text"].student-search:focus, select.toolbar-select:focus {
+            border-color: var(--maroon);
+            box-shadow: 0 0 0 4px rgba(107, 12, 34, 0.1);
+        }
+
+        .search-results {
+            position: absolute;
+            top: 108%;
+            right: 0;
+            left: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+            display: none;
+        }
+
+        .search-results div {
+            padding: 12px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 500;
+        }
+
+        .search-results div:hover {
+            background-color: #fdf2f8;
+            color: var(--maroon);
+            font-weight: 700;
+        }
+
+        .student-card-item {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            border-right: 5px solid var(--maroon);
+        }
+
+        .student-card-item.archived-card {
+            border-right-color: #64748b;
+            background: #f8fafc;
+        }
+
+        .student-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .student-main-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--maroon);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .student-card-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .student-card-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card-section-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 18px;
+        }
+
+        .card-section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--maroon);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .violation-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        select.violation-select, select.count-select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            font-size: 0.9rem;
+            outline: none;
+            background-color: #fff;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .violation-tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .violation-tag-inline {
+            background: #fffbeb;
+            border: 1.5px solid #fef08a;
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .violation-name-text {
+            color: #854d0e;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+
+        .violation-count-text {
+            color: #1d4ed8;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+
+        .btn-remove-tag {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+        }
+
+        textarea.notes-input, textarea.counselor-reply {
+            width: 100%;
+            min-height: 90px;
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            background: white;
+        }
+
+        textarea.counselor-reply {
+            background-color: #ffffff;
+            color: #1e293b;
+            font-weight: 600;
+            border-color: #bae6fd;
+        }
+
+        .sequential-actions-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 18px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-add { background: var(--maroon); color: white; height: 100%; min-height: 48px; width: 100%; }
+        .btn-add-violation { background: #d97706; color: white; padding: 8px 14px; font-size: 0.85rem; border-radius: 6px; cursor: pointer; border: none; width: 100%; font-weight: 700; }
+        
+        .btn-link-counselor { background: #d97706; color: white; }
+        .btn-save-reply { background: #16a34a; color: white; margin-top: 8px; width: 100%; }
+        .btn-view-report { background: #0284c7; color: white; }
+        .btn-save-student { background: #16a34a; color: white; }
+        .btn-unarchive { background: #475569; color: white; }
+        .btn-remove { background: #dc2626; color: white; }
+        .btn-close { background: #64748b; color: white; }
+
+        /* شارة الفصل الأنيقة بلمسة جمالية وأيقونة الفصل */
+        .class-badge {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.15);
+        }
+
+        .time-badge-referral {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe3e3 100%);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .time-badge-reply {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .badge-archived {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .teacher-badge-tag {
+            background: #f1f5f9;
+            color: var(--maroon);
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            background: #0f172a;
+            color: white;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 9999;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+        }
+        .toast-notification.show { transform: translateY(0); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            max-width: 950px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .executive-report-box {
+            background: #ffffff;
+            border: 2px solid var(--maroon);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            margin-top: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+        .executive-header {
+            text-align: center;
+            border-bottom: 2px dashed var(--gold);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .executive-header h3 {
+            color: var(--maroon);
+            margin: 0 0 5px 0;
+            font-size: 1.4rem;
+        }
+        .executive-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .executive-section-title {
+            font-weight: 800;
+            color: var(--maroon);
+            margin-bottom: 8px;
+            border-right: 4px solid var(--gold);
+            padding-right: 8px;
+            font-size: 1.05rem;
+        }
+        .executive-content-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .signatures-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            border-top: 1px dashed var(--border);
+            padding-top: 20px;
+            font-size: 0.95rem;
+        }
+        .signature-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 45%;
+        }
+
+        @media print {
+            .interactive-toolbar, .history-section, .actions-dropdown-container, .sequential-actions-bar, .no-print, .modal-overlay, .toast-notification, .counselor-alert-banner {
+                display: none !important;
+            }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 0; }
+            .student-card-item { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+            .executive-report-box { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-notification" id="toast">
+    <i class="fa-solid fa-circle-check" style="color: #4ade80; font-size: 1.2rem;"></i>
+    <span id="toastMsg">تمت العملية بنجاح</span>
+</div>
+
+<!-- نافذة إعدادات بيانات المعلم -->
+<div class="modal-overlay" id="teacherInfoModal" style="display: flex;">
+    <div class="modal-content" style="max-width: 450px;">
+        <h3 style="color: var(--maroon); margin-top: 0; border-bottom: 2px solid var(--gold); padding-bottom: 10px;"><i class="fa-solid fa-chalkboard-user"></i> إعدادات بيانات المعلم</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px;">يجب إدخال البريد الوزاري لمنصة مدرستي (مثل: t******@rb.moe.gov.sa) للمتابعة:</p>
+        <div style="margin-bottom: 12px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">اسم المعلم:</label>
+            <input type="text" id="modalTeacherName" placeholder="مثال: أ. عبدالعزيز الفيفي" style="width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px;">
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">البريد الوزاري (منصة مدرستي):</label>
+            <input type="text" id="modalTeacherEmail" placeholder="t******@rb.moe.gov.sa" style="width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px;" dir="ltr">
+        </div>
+        <div style="margin-bottom: 22px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">اسم المادة / الصف:</label>
+            <input type="text" id="modalTeacherSubject" placeholder="مثال: الكفايات اللغوية (أول ثانوي)" style="width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px;">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="btn btn-add" onclick="saveTeacherInfoModal()"><i class="fa-solid fa-floppy-disk"></i> حفظ ومتابعة</button>
+        </div>
+    </div>
+</div>
+
+<!-- شريط تنبيه حالات التحويل الجديد الخاص بالمرشد ومزود بالقائمة المباشرة لاستعراض الحالات -->
+<div class="counselor-alert-banner no-print" id="counselorNotificationBanner" style="display: none;">
+    <div class="counselor-alert-content">
+        <div class="counselor-alert-icon-text">
+            <div class="counselor-alert-icon">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div class="counselor-alert-text" id="counselorNotificationText">
+                تنبيه: لديك حالات تحويل جديدة بانتظار الرد والتوجيه.
+            </div>
+        </div>
+        <button class="btn" style="background: #ea580c; color: white;" onclick="togglePendingListDropdown()"><i class="fa-solid fa-list-check"></i> <span id="toggleListBtnText">عرض واستعراض الحالات المعلقة</span></button>
+    </div>
+    <div id="pendingStudentsDropdownSection" style="display: none; border-top: 1px dashed #f97316; padding-top: 15px; margin-top: 5px;">
+        <label style="font-weight: 800; color: #9a3412; display: block; margin-bottom: 8px;"><i class="fa-solid fa-hand-pointer"></i> اختر اسماً من قائمة الطلاب المحولين بانتظار الرد لاستعراض كشفه فوراً:</label>
+        <select id="pendingStudentsSelect" class="toolbar-select" onchange="selectPendingStudentFromDropdown(this.value)" style="border-color: #f97316;">
+            <!-- قائمة أسماء الطلاب المحولين بانتظار الرد -->
+        </select>
+    </div>
+</div>
+
+<!-- شاشة البحث الخاصة بالمرشد الطلابي -->
+<div class="interactive-toolbar no-print" id="counselorSearchToolbar" style="display: none; background: #f0f9ff; border-color: #bae6fd;">
+    <h3 style="color: #0369a1;"><i class="fa-solid fa-user-gear"></i> بحث ومتابعة سجلات المرشد الطلابي</h3>
+    <div style="margin-bottom: 15px;">
+        <input type="text" id="counselorSearchInput" class="student-search" placeholder="🔍 اكتب اسم الطالب للبحث عن جميع تحويلاته من كافة المعلمين..." oninput="executeCounselorSearch()">
+    </div>
+    <div id="counselorSearchResultsContainer"></div>
+</div>
+
+<!-- نافذة البحث المخصص لعرض وطباعة نتائج الطالب فقط -->
+<div class="modal-overlay" id="searchArchiveModal">
+    <div class="modal-content" style="max-width: 850px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 15px;">
+            <h3 style="color: var(--maroon); margin: 0;"><i class="fa-solid fa-magnifying-glass"></i> البحث عن اسم طالب في السجلات والأرشيف</h3>
+            <button class="btn btn-close" onclick="closeArchiveSearchModal()"><i class="fa-solid fa-xmark"></i> إغلاق النافذة</button>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 15px;">اكتب اسم الطالب لعرض بطاقته وتقاريره المحددة فقط هنا بداخل النافذة:</p>
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="modalArchiveSearchInput" class="student-search" placeholder="🔍 اكتب اسم الطالب للبحث..." oninput="executeArchiveSearch()">
+        </div>
+        
+        <div id="archiveSearchResults" style="max-height: 50vh; overflow-y: auto; padding-top: 10px;">
+            <div style="text-align: center; color: #94a3b8; font-weight: 600; padding: 20px;">ابدأ بكتابة اسم الطالب لعرض بطاقته هنا...</div>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة توليد رابط المرشد الفردي للطالب -->
+<div class="modal-overlay" id="counselorLinkModal">
+    <div class="modal-content" style="max-width: 500px;">
+        <h3 style="color: var(--maroon); margin-top: 0; border-bottom: 2px solid var(--gold); padding-bottom: 10px;"><i class="fa-solid fa-link"></i> رابط إرسال حالة الطالب للمرشد</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 15px;">انسخ هذا الرابط وأرسله للمرشد ليتمكن من الاطلاع على حالة هذا الطالب وإضافة الرد المباشر:</p>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="generatedCounselorLink" readonly style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; font-size: 0.85rem;">
+            <button class="btn" style="background: var(--maroon); color: white; white-space: nowrap;" onclick="copyGeneratedLink()"><i class="fa-solid fa-copy"></i> نسخ</button>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button class="btn btn-close" onclick="document.getElementById('counselorLinkModal').style.display='none'">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="pdfContent">
+    <div class="header-info">
+        <div class="header-title-box">
+            <div class="header-icon">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h2 id="mainHeadingTitle">إشعار تحويل طلاب للمرشد الطلابي</h2>
+                <small style="color: var(--text-muted); font-weight: 600;">ثانوية الأمير عبدالمجيد بن عبدالعزيز</small>
+            </div>
+        </div>
+        <div class="header-badge">
+            <div><i class="fa-solid fa-book-bookmark" style="color: var(--maroon);"></i> <strong>المادة:</strong> <span class="teacherSubjectDisplay">-</span></div>
+            <div><i class="fa-solid fa-user-tie" style="color: var(--maroon);"></i> <strong>معلم المادة:</strong> <span class="teacherNameDisplay">-</span></div>
+        </div>
+    </div>
+
+    <!-- 1. إضافة الطالب مع اختيار الفصل الإجباري -->
+    <div class="interactive-toolbar no-print" id="controlSection">
+        <h3><i class="fa-solid fa-user-plus"></i> 1. إضافة طالب جديد إلى السجل</h3>
+        <div class="toolbar-grid">
+            <div class="search-box-wrapper">
+                <input type="text" id="searchInput" class="student-search" placeholder="🔍 ابحث عن اسم الطالب واختاره..." oninput="filterStudents()" onfocus="filterStudents()">
+                <div id="searchResults" class="search-results"></div>
+            </div>
+            <div>
+                <select id="studentClassSelect" class="toolbar-select">
+                    <option value="">-- اختر الفصل (إجباري) --</option>
+                    <!-- أول ثانوي: من 1/1 إلى 1/7 -->
+                    <option value="1/1">1/1</option>
+                    <option value="1/2">1/2</option>
+                    <option value="1/3">1/3</option>
+                    <option value="1/4">1/4</option>
+                    <option value="1/5">1/5</option>
+                    <option value="1/6">1/6</option>
+                    <option value="1/7">1/7</option>
+                    <!-- ثاني ثانوي: من 2/1 إلى 2/5 -->
+                    <option value="2/1">2/1</option>
+                    <option value="2/2">2/2</option>
+                    <option value="2/3">2/3</option>
+                    <option value="2/4">2/4</option>
+                    <option value="2/5">2/5</option>
+                    <!-- ثالث ثانوي: من 3/1 إلى 3/4 -->
+                    <option value="3/1">3/1</option>
+                    <option value="3/2">3/2</option>
+                    <option value="3/3">3/3</option>
+                    <option value="3/4">3/4</option>
+                </select>
+            </div>
+            <div>
+                <select id="globalTargetCounselor" class="toolbar-select">
+                    <!-- المرشدون -->
+                </select>
+            </div>
+            <div>
+                <button class="btn btn-add" onclick="addSelectedStudent()"><i class="fa-solid fa-circle-plus"></i> إدراج الطالب للكشف</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-section no-print" id="studentHistorySection" style="display:none;"></div>
+
+    <div id="cardsContainer">
+        <!-- البطاقات الاحترافية النشطة المعروضة للمعلم -->
+    </div>
+
+    <div class="signatures-footer">
+        <div class="signature-block">
+            <div><strong>المرشد الطلابي:</strong> <span class="counselorNameDisplay">أ / عبدالمجيد الأحيدب</span></div>
+            <div><strong>التوقيع:</strong> ....................................</div>
+        </div>
+        <div class="signature-block">
+            <div><strong>معلم المادة:</strong> <span class="teacherNameDisplay">-</span></div>
+            <div><strong>التوقيع:</strong> ....................................</div>
+        </div>
+    </div>
+
+    <div class="actions-dropdown-container no-print" style="margin-top: 35px; display: flex; justify-content: flex-end;">
+        <select class="main-actions-select" onchange="executeMainAction(this)" style="background: var(--maroon); color: white; border: none; padding: 12px 20px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer;">
+            <option value="">⚙️ خيارات الإدارة الشاملة...</option>
+            <option value="save_all">💾 حفظ وأرشفة جميع التقارير الحالية</option>
+            <option value="search_student">🔍 البحث عن اسم طالب في السجلات والأرشيف</option>
+            <option value="change_teacher_info">👨‍🏫 تعديل بيانات المعلم</option>
+            <option value="print">🖨️ طباعة السجل بالكامل</option>
+        </select>
+    </div>
+</div>
+
+<div class="modal-overlay" id="previewModal">
+    <div class="modal-content">
+        <div class="modal-actions no-print" style="display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 15px; border-bottom: 2px solid var(--gold-light); padding-bottom: 12px;">
+            <button class="btn" style="background: #475569; color: white;" onclick="printPreviewContent()"><i class="fa-solid fa-print"></i> طباعة التقرير فقط</button>
+            <button class="btn" style="background: #dc2626; color: white;" onclick="downloadPDF()"><i class="fa-solid fa-file-pdf"></i> حفظ كـ PDF</button>
+            <button class="btn btn-close" onclick="closePreview()">✖ إغلاق</button>
+        </div>
+        <div id="previewArea"></div>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDhd5CSkNMoppGby6uKxHsQCBPmi6xxO58",
+        authDomain: "aaaa-a2380.firebaseapp.com",
+        databaseURL: "https://aaaa-a2380-default-rtdb.firebaseio.com",
+        projectId: "aaaa-a2380",
+        storageBucket: "aaaa-a2380.appspot.com",
+        messagingSenderId: "593036424543",
+        appId: "1:593036424543:web:b2f8f9e8391220ab2e72ea",
+        measurementId: "G-ZT61Q20JQ"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const rtdb = firebase.database();
+
+    let allStudents = [];
+    let allReferralData = [];
+    let selectedStudentName = "";
+    
+    // هوية المعلم لا تُقرأ من المتصفح؛ البريد هو المفتاح الثابت في سجل الإدارة السحابي.
+    let teacherName = "";
+    let teacherEmail = "";
+    let teacherSubject = "";
+    
+    const counselorsList = [
+        "أ / عبدالمجيد الأحيدب",
+        "أ / عبدالعزيز العتيبي",
+        "أ / علي الناصر"
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isCounselorView = urlParams.get('mode') === 'counselor';
+    const currentCounselorParam = urlParams.get('counselor') || "";
+    // يُمرر البريد فقط؛ الاسم والمادة والتوقيع تُقرأ من teachers_registry في Firebase.
+    const teacherEmailFromLink = (urlParams.get('teacherEmail') || urlParams.get('teacher') || "").trim().toLowerCase();
+    teacherEmail = teacherEmailFromLink;
+
+    const countOptionsMap = {
+        "عدم إحضار الواجبات": [
+            { value: "واجب 1", text: "واجب 1" },
+            { value: "واجب 2", text: "واجب 2" },
+            { value: "واجب 3", text: "واجب 3" },
+            { value: "واجب 4", text: "واجب 4" },
+            { value: "واجب 5", text: "واجب 5" }
+        ],
+        "عدم إحضار البحث": [
+            { value: "1. لم يقدم البحث", text: "1. لم يقدم البحث" },
+            { value: "2. البحث غير مكتمل", text: "2. البحث غير مكتمل" }
+        ],
+        "كثرة النوم": [
+            { value: "1. نوم خفيف", text: "1. نوم خفيف" },
+            { value: "2. نوم متكرر", text: "2. نوم متكرر" }
+        ],
+        "ضعف المشاركة": [
+            { value: "1. مشاركة ضعيفة", text: "1. مشاركة ضعيفة" },
+            { value: "2. عدم مشاركة مطلقاً", text: "2. عدم مشاركة مطلقاً" }
+        ]
+    };
+
+    function renderCounselorsDropdown() {
+        const selectEl = document.getElementById("globalTargetCounselor");
+        if (!selectEl) return;
+        selectEl.innerHTML = "";
+        counselorsList.forEach(cName => {
+            const opt = document.createElement("option");
+            opt.value = cName;
+            opt.textContent = "المرشد: " + cName;
+            selectEl.appendChild(opt);
+        });
+    }
+
+    function generateCounselorLinkForStudent(studentId, counselorName) {
+        const baseUrl = window.location.href.split('?')[0];
+        const linkParams = new URLSearchParams({
+            mode: 'counselor',
+            counselor: counselorName,
+            teacherEmail: teacherEmail || ''
+        });
+        const link = `${baseUrl}?${linkParams.toString()}`;
+        document.getElementById("generatedCounselorLink").value = link;
+        document.getElementById("counselorLinkModal").style.display = "flex";
+    }
+
+    function copyGeneratedLink() {
+        const input = document.getElementById("generatedCounselorLink");
+        input.select();
+        document.execCommand("copy");
+        showToast("تم نسخ رابط المرشد بنجاح!");
+    }
+
+    function updateNamesUI() {
+        document.querySelectorAll('.teacherNameDisplay').forEach(el => el.textContent = teacherName || "غير محدد");
+        document.querySelectorAll('.teacherEmailDisplay').forEach(el => el.textContent = teacherEmail || "غير محدد");
+        document.querySelectorAll('.teacherSubjectDisplay').forEach(el => el.textContent = teacherSubject || "غير محدد");
+        renderCounselorsDropdown();
+        if (currentCounselorParam) {
+            document.querySelectorAll('.counselorNameDisplay').forEach(el => {
+                el.textContent = currentCounselorParam;
+            });
+        }
+    }
+
+    // جلب الاسم والمادة من سجل الإدارة باستخدام البريد؛ لا نطابق الأسماء إطلاقاً.
+    async function loadTeacherFromRegistry(email) {
+        const normalizedEmail = (email || "").trim().toLowerCase();
+        if (!normalizedEmail) return false;
+        const safeKey = normalizedEmail.replace(/\./g, '_');
+        try {
+            const snapshot = await rtdb.ref('teachers_registry/' + safeKey).once('value');
+            if (!snapshot.exists()) {
+                teacherName = ""; teacherEmail = normalizedEmail; teacherSubject = "";
+                updateNamesUI();
+                return false;
+            }
+            const record = snapshot.val() || {};
+            teacherName = record.name || "";
+            teacherEmail = record.email || normalizedEmail;
+            teacherSubject = record.subject || "";
+            updateNamesUI();
+            return !!teacherName;
+        } catch (error) {
+            console.error('تعذر تحميل بيانات المعلم من سجل الإدارة:', error);
+            teacherName = ""; teacherEmail = normalizedEmail; teacherSubject = "";
+            updateNamesUI();
+            return false;
+        }
+    }
+
+    async function checkTeacherInfoOnLoad() {
+        if (isCounselorView) {
+            document.getElementById('teacherInfoModal').style.display = 'none';
+            document.getElementById('controlSection').style.display = 'none';
+            document.querySelector('.actions-dropdown-container').style.display = 'none';
+            document.getElementById('counselorSearchToolbar').style.display = 'block';
+            document.getElementById('mainHeadingTitle').textContent = `لوحة متابعة المرشد الطلابي (${currentCounselorParam})`;
+        }
+        if (isCounselorView) {
+            if (!teacherEmailFromLink) {
+                teacherName = ""; teacherSubject = ""; updateNamesUI();
+                console.warn('رابط التحويل لا يحتوي على بريد المعلم.');
+                return;
+            }
+            const loaded = await loadTeacherFromRegistry(teacherEmailFromLink);
+            if (!loaded) alert('تعذر العثور على بيانات هذا البريد في سجل المعلمين بصفحة الإدارة. يرجى التأكد من البريد أو تحديث سجل المعلم.');
+            return;
+        }
+
+        if (teacherEmailFromLink) {
+            const loaded = await loadTeacherFromRegistry(teacherEmailFromLink);
+            if (loaded) {
+                document.getElementById('teacherInfoModal').style.display = 'none';
+                return;
+            }
+        } else {
+            // منع ظهور بيانات معلم سابق عند استخدام جهاز مشترك.
+            teacherName = ""; teacherEmail = ""; teacherSubject = ""; updateNamesUI();
+        }
+        document.getElementById('teacherInfoModal').style.display = 'flex';
+    }
+
+    async function saveTeacherInfoModal() {
+        const emailVal = document.getElementById('modalTeacherEmail').value.trim().toLowerCase();
+        const moeEmailRegex = /^t\d+@rb\.moe\.gov\.sa$/i;
+        if (!moeEmailRegex.test(emailVal)) {
+            alert("يرجى إدخال البريد الوزاري الصحيح المسجل في صفحة إدارة المعلمين.");
+            return;
+        }
+        const loaded = await loadTeacherFromRegistry(emailVal);
+        if (!loaded) {
+            alert("هذا البريد غير موجود في سجل المعلمين بصفحة الإدارة. أضف المعلم من صفحة الإدارة أولاً.");
+            return;
+        }
+        document.getElementById('teacherInfoModal').style.display = 'none';
+        showToast("تم تحميل بيانات المعلم المعتمدة من سجل الإدارة بنجاح!");
+    }
+
+    function formatTimestamp(timestamp) {
+        if (!timestamp) return 'تاريخ غير محدد';
+        let date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        return date.toLocaleString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function generateFormattedViolationsHTML(violationsArray) {
+        if (!violationsArray || violationsArray.length === 0) {
+            return '<span style="color: #94a3b8; font-size: 0.85rem; font-style: italic;">لا توجد مخالفات مسجلة</span>';
+        }
+        let html = '<div class="violation-tags-list">';
+        violationsArray.forEach(item => {
+            const parts = item.split(':');
+            const vName = parts[0] ? parts[0].trim() : item;
+            const vCount = parts[1] ? parts[1].trim() : '';
+            html += `<div class="violation-tag-inline"><span class="violation-name-text">• ${vName}</span>${vCount ? `<span class="violation-count-text">${vCount}</span>` : ''}</div>`;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMsg").textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function loadStudentsList() {
+        checkTeacherInfoOnLoad();
+        db.collection("allowed_students").orderBy("name").get().then((snapshot) => {
+            allStudents = [];
+            snapshot.forEach(doc => { if (doc.data().name) allStudents.push(doc.data().name); });
+        });
+        listenToCloudReferrals();
+    }
+
+    function filterStudents() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const res = document.getElementById("searchResults");
+        res.innerHTML = "";
+        if (!q) { res.style.display = "none"; return; }
+
+        const filtered = allStudents.filter(n => n.toLowerCase().includes(q));
+        if (filtered.length === 0) {
+            res.innerHTML = '<div style="color: #888;">لا توجد نتائج مطابقة</div>';
+        } else {
+            filtered.forEach(name => {
+                const div = document.createElement("div");
+                div.textContent = name;
+                div.onclick = () => {
+                    document.getElementById("searchInput").value = name;
+                    selectedStudentName = name;
+                    res.style.display = "none";
+                };
+                res.appendChild(div);
+            });
+        }
+        res.style.display = "block";
+    }
+
+    function togglePendingListDropdown() {
+        const sec = document.getElementById("pendingStudentsDropdownSection");
+        const btnText = document.getElementById("toggleListBtnText");
+        if (sec.style.display === "none") {
+            sec.style.display = "block";
+            btnText.textContent = "إخفاء القائمة";
+        } else {
+            sec.style.display = "none";
+            btnText.textContent = "عرض واستعراض الحالات المعلقة";
+        }
+    }
+
+    function selectPendingStudentFromDropdown(studentName) {
+        if (!studentName) return;
+        document.getElementById("counselorSearchInput").value = studentName;
+        executeCounselorSearch();
+    }
+
+    function executeCounselorSearch() {
+        const q = document.getElementById("counselorSearchInput").value.trim().toLowerCase();
+        const resContainer = document.getElementById("counselorSearchResultsContainer");
+        resContainer.innerHTML = "";
+
+        if (!q) return;
+
+        const filtered = allReferralData.filter(item => (item.name || '').toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+            resContainer.innerHTML = '<div style="text-align: center; color: #ef4444; font-weight: 700; padding: 15px;">لم يتم العثور على أي حالات تحويل بهذا الاسم.</div>';
+            return;
+        }
+
+        let count = 0;
+        filtered.forEach(data => {
+            count++;
+            const cardEl = createStudentCardElement(data, count, false);
+            resContainer.appendChild(cardEl);
+        });
+    }
+
+    function executeArchiveSearch() {
+        const q = document.getElementById("modalArchiveSearchInput").value.trim().toLowerCase();
+        const resultsContainer = document.getElementById("archiveSearchResults");
+        resultsContainer.innerHTML = "";
+
+        if (!q) {
+            resultsContainer.innerHTML = '<div style="text-align: center; color: #94a3b8; font-weight: 600; padding: 20px;">ابدأ بكتابة اسم الطالب لعرض بطاقته هنا...</div>';
+            return;
+        }
+
+        const filtered = allReferralData.filter(item => (item.name || '').toLowerCase().includes(q));
+
+        if (filtered.length === 0) {
+            resultsContainer.innerHTML = '<div style="text-align: center; color: #ef4444; font-weight: 700; padding: 20px;">لم يتم العثور على أي سجل أو تقرير بهذا الاسم.</div>';
+            return;
+        }
+
+        let count = 0;
+        filtered.forEach(data => {
+            count++;
+            const cardEl = createStudentCardElement(data, count, true);
+            resultsContainer.appendChild(cardEl);
+        });
+    }
+
+    function closeArchiveSearchModal() {
+        document.getElementById('searchArchiveModal').style.display = 'none';
+        document.getElementById('modalArchiveSearchInput').value = '';
+        document.getElementById('archiveSearchResults').innerHTML = '<div style="text-align: center; color: #94a3b8; font-weight: 600; padding: 20px;">ابدأ بكتابة اسم الطالب لعرض بطاقته هنا...</div>';
+    }
+
+    async function addSelectedStudent() {
+        const inputVal = document.getElementById("searchInput").value.trim();
+        const studentName = selectedStudentName || inputVal;
+        const studentClass = document.getElementById("studentClassSelect").value;
+        const targetCounselor = document.getElementById("globalTargetCounselor").value;
+
+        if (!studentName) return alert("اختر أو اكتب اسم الطالب أولاً");
+        if (!studentClass) {
+            alert("⚠️ يرجى اختيار فصل الطالب أولاً (تحديد الفصل إجباري قبل الإرسال).");
+            document.getElementById("studentClassSelect").focus();
+            return;
+        }
+
+        const studentId = "student_" + Date.now();
+        await db.collection("referral_list").doc(studentId).set({
+            name: studentName,
+            className: studentClass,
+            violations: [],
+            notes: "",
+            reply: "لم يتم الرد بعد",
+            isArchived: false,
+            teacherName: teacherName,
+            teacherEmail: teacherEmail,
+            counselorName: targetCounselor,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        document.getElementById("searchInput").value = "";
+        document.getElementById("studentClassSelect").value = "";
+        selectedStudentName = "";
+        showToast(`تم إدراج الطالب (${studentName}) - فصل [${studentClass}] بنجاح!`);
+    }
+
+    function createStudentCardElement(data, indexCount, isInsideModal = false) {
+        const id = data.id;
+        const reportCounselor = data.counselorName || "أ / عبدالمجيد الأحيدب";
+        const hasReply = data.reply && data.reply !== "لم يتم الرد بعد";
+        const isArchived = data.isArchived === true;
+        const currentViolations = data.violations || [];
+        const createdTimeStr = formatTimestamp(data.createdAt);
+        const replyTimeStr = data.replyCreatedAt ? formatTimestamp(data.replyCreatedAt) : null;
+        const studentDisplayName = data.name || "طالب";
+        const studentClassDisplay = data.className ? `<span class="class-badge"><i class="fa-solid fa-chalkboard"></i> فصل ${data.className}</span>` : '';
+        const reportTeacher = data.teacherName || teacherName;
+
+        let counselorReplySectionHTML = '';
+        if (isCounselorView) {
+            counselorReplySectionHTML = `
+                <div id="counselor_box_${id}" style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px; border-radius: 8px;">
+                    <div style="font-size: 0.85rem; font-weight: bold; color: #0369a1; margin-bottom: 4px;"><i class="fa-solid fa-reply"></i> 5. رد وتوجيه المرشد (${reportCounselor}):</div>
+                    <textarea id="reply_${id}" class="counselor-reply" placeholder="اكتب رد المرشد والتوجيه هنا...">${hasReply ? data.reply : ''}</textarea>
+                    ${replyTimeStr ? `<div><span class="time-badge-reply"><i class="fa-solid fa-clock"></i> وقت الرد: ${replyTimeStr}</span></div>` : ''}
+                    <button class="btn btn-save-reply" style="display:inline-flex;" onclick="saveReply('${id}', '${reportCounselor}')"><i class="fa-solid fa-paper-plane"></i> حفظ / تعديل رد المرشد</button>
+                </div>
+            `;
+        } else {
+            counselorReplySectionHTML = `
+                <div style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 12px; border-radius: 8px;">
+                    <div style="font-size: 0.85rem; font-weight: bold; color: #0369a1; margin-bottom: 4px;"><i class="fa-solid fa-reply"></i> 5. رد المرشد الطلابي (${reportCounselor}):</div>
+                    ${hasReply ? `
+                        <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #7dd3fc; font-weight: 600; color: #0369a1; white-space: pre-wrap;">${data.reply}</div>${replyTimeStr ? `<div><span class="time-badge-reply"><i class="fa-solid fa-clock"></i> تم الرد بتاريخ: ${replyTimeStr}</span></div>` : ''}
+                    ` : `
+                        <div style="color: #64748b; font-size: 0.85rem; font-style: italic;"><i class="fa-solid fa-hourglass-half"></i> في انتظار رد المرشد... (أرسل الرابط له عبر الزر أدناه)</div>
+                    `}
+                </div>
+            `;
+        }
+
+        const card = document.createElement("div");
+        card.className = `student-card-item ${isArchived ? 'archived-card' : ''}`;
+        card.setAttribute("data-student-name", studentDisplayName);
+
+        card.innerHTML = `
+            <div class="student-card-header">
+                <div class="student-main-title">
+                    <span style="background: ${isArchived ? '#64748b' : 'var(--maroon)'}; color: white; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">${indexCount}</span>
+                    🎓 ${studentDisplayName} ${studentClassDisplay}
+                    <span class="teacher-badge-tag"><i class="fa-solid fa-chalkboard-user"></i> المحول: ${reportTeacher}</span>
+                    ${isArchived ? '<span class="badge-archived"><i class="fa-solid fa-box-archive"></i> في الأرشيف</span>' : ''}
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span class="time-badge-referral"><i class="fa-solid fa-calendar-check"></i> ${createdTimeStr}</span>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: #854d0e; background: #fffbeb; border: 1px solid #fef08a; padding: 5px 12px; border-radius: 20px;">
+                        <i class="fa-solid fa-user-shield"></i> المرشد: ${reportCounselor}
+                    </span>
+                </div>
+            </div>
+
+            <div class="student-card-body">
+                <div class="card-section-box">
+                    <div class="card-section-title"><i class="fa-solid fa-triangle-exclamation"></i> 2. رصد المخالفات السلوكية</div>
+                    <div class="violation-builder no-print" ${isCounselorView || isArchived ? 'style="display:none;"' : ''}>
+                        <select id="type_select_${id}" class="violation-select" onchange="onTypeSelectChange('${id}')">
+                            <option value="">-- اختر نوع المخالفة --</option>
+                            <option value="عدم إحضار الواجبات">عدم إحضار الواجبات</option>
+                            <option value="عدم إحضار البحث">عدم إحضار البحث</option>
+                            <option value="كثرة النوم">كثرة النوم</option>
+                            <option value="ضعف المشاركة">ضعف المشاركة</option>
+                            <option value="أخرى">أخرى (تحديد يدوياً)...</option>
+                        </select>
+                        <input type="text" id="custom_type_input_${id}" class="student-search" placeholder="✍️ اكتب المخالفة المخصصة هنا..." style="display: none; margin-top: 8px;">
+                        <select id="count_select_${id}" class="count-select">
+                            <option value="">-- اختر العدد / الوصف --</option>
+                        </select>
+                        <button class="btn-add-violation" onclick="addViolationToStudent('${id}')"><i class="fa-solid fa-circle-plus"></i> إضافة المخالفة</button>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px;">المخالفات المسجلة:</label>
+                        <div id="violation_tags_${id}"></div>
+                    </div>
+                </div>
+
+                <div class="card-section-box">
+                    <div class="card-section-title"><i class="fa-solid fa-pen-nib"></i> 3. ملاحظات وتعليق المعلم (${reportTeacher})</div>
+                    <div style="margin-bottom: 12px;">
+                        <textarea class="notes-input" ${isCounselorView || isArchived ? 'disabled' : ''} placeholder="اكتب ملاحظاتك..." onblur="updateCloudField('${id}', 'notes', this.value)">${data.notes || ''}</textarea>
+                    </div>
+                    
+                    ${counselorReplySectionHTML}
+                </div>
+            </div>
+
+            <div class="sequential-actions-bar no-print">
+                <button class="btn btn-link-counselor" ${isCounselorView || isArchived ? 'style="display:none;"' : ''} onclick="generateCounselorLinkForStudent('${id}', '${reportCounselor}')"><i class="fa-solid fa-share-nodes"></i> 4. رابط إرسال الحالة للمرشد</button>
+                <button class="btn btn-view-report" onclick="openCombinedStudentReport('${studentDisplayName}')"><i class="fa-solid fa-file-invoice"></i> 6. معاينة تقرير الطالب الموحد (كل المعلمين)</button>
+                
+                ${!isCounselorView ? (
+                    isArchived ? 
+                    `<button class="btn btn-unarchive" onclick="unarchiveStudent('${id}', '${studentDisplayName}', ${isInsideModal})"><i class="fa-solid fa-box-open"></i> استعادة من الأرشيف</button>` :
+                    `<button class="btn btn-save-student" onclick="saveSingleStudent('${id}', '${studentDisplayName}', ${isInsideModal})"><i class="fa-solid fa-floppy-disk"></i> 7. حفظ بالأرشيف</button>`
+                ) : ''}
+
+                ${!isCounselorView ? `<button class="btn btn-remove" onclick="deleteCloudStudent('${id}', '${studentDisplayName}', ${isArchived}, ${isInsideModal})"><i class="fa-solid fa-trash"></i> ${isArchived ? 'حذف من الأرشيف' : 'حذف'}</button>` : ''}
+            </div>
+        `;
+
+        setTimeout(() => renderStudentViolationTags(id, currentViolations, isArchived), 50);
+        return card;
+    }
+
+    function listenToCloudReferrals() {
+        db.collection("referral_list").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+            const container = document.getElementById("cardsContainer");
+            container.innerHTML = "";
+            allReferralData = [];
+            let cardIndex = 0;
+
+            const pendingStudentsMap = new Map();
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                data.id = doc.id;
+                allReferralData.push(data);
+
+                const reportCounselor = data.counselorName || "أ / عبدالمجيد الأحيدب";
+                const hasReply = data.reply && data.reply !== "لم يتم الرد بعد";
+
+                if (isCounselorView) {
+                    if (!hasReply) {
+                        if (!currentCounselorParam || reportCounselor.trim() === currentCounselorParam.trim()) {
+                            pendingStudentsMap.set(data.name, (pendingStudentsMap.get(data.name) || 0) + 1);
+                        }
+                    }
+                    return;
+                }
+
+                const isArchived = data.isArchived === true;
+                if (isArchived) return;
+
+                cardIndex++;
+                const cardEl = createStudentCardElement(data, cardIndex, false);
+                container.appendChild(cardEl);
+            });
+
+            if (isCounselorView) {
+                const bannerEl = document.getElementById("counselorNotificationBanner");
+                const textEl = document.getElementById("counselorNotificationText");
+                const pendingSelect = document.getElementById("pendingStudentsSelect");
+
+                const pendingCount = pendingStudentsMap.size;
+
+                if (pendingCount > 0) {
+                    let caseWord = "حالة محولة";
+                    if (pendingCount === 1) caseWord = "طالب واحد محول";
+                    else if (pendingCount === 2) caseWord = "طالبان محولان";
+                    else if (pendingCount >= 3 && pendingCount <= 10) caseWord = `${pendingCount} طلاب محولين`;
+                    else caseWord = `${pendingCount} طالباً محولاً`;
+
+                    textEl.innerHTML = `🔔 <strong>تنبيه للمرشد:</strong> لديك <strong>${caseWord}</strong> بانتظار الرد والتوجيه.`;
+                    
+                    pendingSelect.innerHTML = '<option value="">-- اضغط واختر اسم الطالب من القائمة --</option>';
+                    pendingStudentsMap.forEach((cases, studentName) => {
+                        const opt = document.createElement("option");
+                        opt.value = studentName;
+                        opt.textContent = `🎓 ${studentName} (${cases} حالة محولة)`;
+                        pendingSelect.appendChild(opt);
+                    });
+
+                    bannerEl.style.display = "flex";
+                } else {
+                    bannerEl.style.display = "none";
+                }
+
+                executeCounselorSearch();
+            }
+        });
+    }
+
+    function onTypeSelectChange(id) {
+        const typeSelect = document.getElementById(`type_select_${id}`);
+        const countSelect = document.getElementById(`count_select_${id}`);
+        const customInput = document.getElementById(`custom_type_input_${id}`);
+        if (!typeSelect || !countSelect) return;
+        
+        const selectedType = typeSelect.value;
+
+        if (selectedType === "أخرى") {
+            if (customInput) customInput.style.display = "block";
+            countSelect.style.display = "none";
+        } else {
+            if (customInput) customInput.style.display = "none";
+            countSelect.style.display = "block";
+            countSelect.innerHTML = '<option value="">-- اختر العدد / الوصف --</option>';
+            if (countOptionsMap[selectedType]) {
+                countOptionsMap[selectedType].forEach(opt => {
+                    const optEl = document.createElement("option");
+                    optEl.value = opt.value;
+                    optEl.textContent = opt.text;
+                    countSelect.appendChild(optEl);
+                });
+            }
+        }
+    }
+
+    async function addViolationToStudent(id) {
+        const typeSelectVal = document.getElementById(`type_select_${id}`).value;
+        const countVal = document.getElementById(`count_select_${id}`).value;
+        const customInputEl = document.getElementById(`custom_type_input_${id}`);
+        const customTypeVal = customInputEl ? customInputEl.value.trim() : "";
+
+        let finalViolationText = "";
+
+        if (typeSelectVal === "أخرى") {
+            if (!customTypeVal) return alert("يرجى كتابة المخالفة المخصصة أولاً");
+            finalViolationText = customTypeVal;
+        } else {
+            if (!typeSelectVal || !countVal) return alert("اختر نوع المخالفة والعدد أولاً");
+            finalViolationText = `${typeSelectVal}: ${countVal}`;
+        }
+
+        const docRef = db.collection("referral_list").doc(id);
+        const doc = await docRef.get();
+        if (doc.exists) {
+            let arr = doc.data().violations || [];
+            arr.push(finalViolationText);
+            await docRef.update({ violations: arr });
+            
+            if (customInputEl) customInputEl.value = "";
+            showToast("تمت إضافة المخالفة بنجاح!");
+        }
+    }
+
+    async function removeViolationFromStudent(id, idx) {
+        const docRef = db.collection("referral_list").doc(id);
+        const doc = await docRef.get();
+        if (doc.exists) {
+            let arr = doc.data().violations || [];
+            arr.splice(idx, 1);
+            await docRef.update({ violations: arr });
+        }
+    }
+
+    function renderStudentViolationTags(id, arr, isArchived) {
+        const container = document.getElementById(`violation_tags_${id}`);
+        if (!container) return;
+        if (!arr || arr.length === 0) {
+            container.innerHTML = '<span style="color: #94a3b8; font-size: 0.85rem; font-style: italic;">لا توجد مخالفات مسجلة</span>';
+            return;
+        }
+        let html = '<div class="violation-tags-list">';
+        arr.forEach((item, idx) => {
+            const p = item.split(':');
+            html += `<div class="violation-tag-inline"><span class="violation-name-text">• ${p[0]}</span>${p[1] ? `<span class="violation-count-text">${p[1]}</span>` : ''}${!isCounselorView && !isArchived ? `<button class="btn-remove-tag no-print" onclick="removeViolationFromStudent('${id}',${idx})"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>`;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    async function updateCloudField(id, field, val) {
+        if (!isCounselorView) await db.collection("referral_list").doc(id).update({ [field]: val });
+    }
+
+    async function saveSingleStudent(id, name, isInsideModal = false) {
+        await db.collection("referral_list").doc(id).update({ isArchived: true, teacherName: teacherName });
+        showToast(`تم أرشفة تقرير الطالب (${name}) بنجاح!`);
+        if (isInsideModal) executeArchiveSearch();
+    }
+
+    async function unarchiveStudent(id, name, isInsideModal = false) {
+        await db.collection("referral_list").doc(id).update({ isArchived: false });
+        showToast(`تمت استعادة الطالب (${name}) للقائمة النشطة بنجاح!`);
+        if (isInsideModal) executeArchiveSearch();
+    }
+
+    async function saveReply(id, counselor) {
+        const replyText = document.getElementById(`reply_${id}`).value;
+        if (!replyText.trim()) return alert("اكتب رد المرشد أولاً");
+        await db.collection("referral_list").doc(id).update({
+            reply: replyText,
+            counselorName: counselor,
+            replyCreatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast("تم حفظ / تعديل رد المرشد بنجاح!");
+    }
+
+    async function deleteCloudStudent(id, name, isArchived, isInsideModal = false) {
+        const msg = isArchived ? `هل أنت متأكد من حذف تقرير الطالب (${name}) نهائياً من الأرشيف؟` : `إزالة الطالب (${name}) من القائمة؟`;
+        if (!isCounselorView && confirm(msg)) {
+            await db.collection("referral_list").doc(id).delete();
+            showToast("تم الحذف بنجاح");
+            if (isInsideModal) executeArchiveSearch();
+        }
+    }
+
+    function openCombinedStudentReport(studentName) {
+        const studentCases = allReferralData.filter(item => item.name === studentName);
+        if (studentCases.length === 0) {
+            alert("لا توجد سجلات مسجلة لهذا الطالب.");
+            return;
+        }
+
+        let casesHTML = "";
+        const firstClass = studentCases[0].className ? `<span class="class-badge"><i class="fa-solid fa-chalkboard"></i> فصل ${studentCases[0].className}</span>` : '';
+
+        studentCases.forEach((item, index) => {
+            const teacher = item.teacherName || "غير محدد";
+            const dateStr = formatTimestamp(item.createdAt);
+            const replyDateStr = item.replyCreatedAt ? formatTimestamp(item.replyCreatedAt) : "";
+            const vHtml = generateFormattedViolationsHTML(item.violations || []);
+            const itemClassBadge = item.className ? `<span class="class-badge"><i class="fa-solid fa-chalkboard"></i> فصل ${item.className}</span>` : "";
+
+            casesHTML += `
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                    <div style="font-weight: 800; color: var(--maroon); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                        <span>📌 حالة تحويل رقم (${index + 1}) - بواسطة المعلم: ${teacher} | بتاريخ: ${dateStr}</span>
+                        ${itemClassBadge}
+                    </div>
+                    <div style="margin-bottom: 8px;"><strong>المخالفات:</strong> ${vHtml}</div>
+                    <div style="margin-bottom: 8px;"><strong>ملاحظات المعلم:</strong> ${item.notes || 'لا توجد ملاحظات'}</div>
+                    <div style="background: #f0f9ff; padding: 8px; border-radius: 6px; color: #0369a1;">
+                        <strong>رد وتوجيه المرشد:</strong> ${item.reply || 'لم يتم الرد بعد'} ${replyDateStr ? `(${replyDateStr})` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        const activeCounselor = currentCounselorParam || studentCases[0].counselorName || "أ / عبدالمجيد الأحيدب";
+
+        const content = `
+            <div class="executive-report-box" id="printableReportCard">
+                <div class="executive-header">
+                    <h3>تقرير المتابعة السلوكية الشامل للطالب</h3>
+                    <small style="color: var(--text-muted); font-weight: 700;">ثانوية الأمير عبدالمجيد بن عبدالعزيز</small>
+                </div>
+                <div class="executive-grid">
+                    <div><strong>اسم الطالب:</strong> ${studentName} ${firstClass}</div>
+                    <div><strong>إجمالي حالات التحويل:</strong> ${studentCases.length} حالة</div>
+                    <div><strong>المرشد الطلابي المسؤول:</strong> ${activeCounselor}</div>
+                    <div><strong>تاريخ التقرير:</strong> ${new Date().toLocaleDateString('ar-SA')}</div>
+                </div>
+                <div class="executive-section-title">سجل حالات التحويل المرصودة من جميع المعلمين:</div>
+                <div>${casesHTML}</div>
+                
+                <div class="signatures-footer">
+                    <div class="signature-block">
+                        <div><strong>المرشد الطلابي:</strong> ${activeCounselor}</div>
+                        <div><strong>التوقيع:</strong> ....................................</div>
+                    </div>
+                    <div class="signature-block">
+                        <div><strong>إدارة المدرسة:</strong> ....................................</div>
+                        <div><strong>التوقيع:</strong> ....................................</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.getElementById('previewArea').innerHTML = content;
+        document.getElementById('previewModal').style.display = 'flex';
+    }
+
+    function closePreview() {
+        document.getElementById('previewModal').style.display = 'none';
+    }
+
+    function printPreviewContent() {
+        const printContent = document.getElementById('previewArea').innerHTML;
+        const originalBody = document.body.innerHTML;
+        document.body.innerHTML = `<div style="padding: 20px;" dir="rtl">${printContent}</div>`;
+        window.print();
+        document.body.innerHTML = originalBody;
+        location.reload();
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('previewArea');
+        const options = {
+            margin: [10, 10, 10, 10],
+            filename: 'تقرير_متابعة_الطالب_الموحد.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(options).from(element).save();
+    }
+
+    function executeMainAction(sel) {
+        const val = sel.value;
+        sel.value = "";
+        if (val === "save_all") {
+            db.collection("referral_list").get().then(snap => {
+                const batch = db.batch();
+                snap.forEach(doc => { if (!doc.data().isArchived) batch.update(doc.ref, { isArchived: true }); });
+                batch.commit().then(() => showToast("تم أرشفة كافة التقارير بنجاح!"));
+            });
+        } else if (val === "search_student") {
+            document.getElementById('searchArchiveModal').style.display = 'flex';
+            document.getElementById('modalArchiveSearchInput').focus();
+        } else if (val === "print") {
+            window.print();
+        } else if (val === "change_teacher_info") {
+            document.getElementById('modalTeacherName').value = teacherName;
+            document.getElementById('modalTeacherEmail').value = teacherEmail;
+            document.getElementById('modalTeacherSubject').value = teacherSubject;
+            document.getElementById('teacherInfoModal').style.display = 'flex';
+        }
+    }
+
+    window.onload = loadStudentsList;
+</script>
+
+</body>
+</html>
